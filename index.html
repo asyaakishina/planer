@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FrazoPlanner | Идеальный планер целей</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        secondary: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        },
+                        success: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        warning: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                        },
+                        info: {
+                            50: '#ecfeff',
+                            100: '#cffafe',
+                            200: '#a5f3fc',
+                            300: '#67e8f9',
+                            400: '#22d3ee',
+                            500: '#06b6d4',
+                            600: '#0891b2',
+                            700: '#0e7490',
+                            800: '#155e75',
+                            900: '#164e63',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        
+        .goal-item {
+            transition: all 0.3s ease;
+        }
+        
+        .goal-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .sticker {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: transform 0.2s ease;
+            cursor: move;
+        }
+        
+        .sticker:hover {
+            transform: translate(-50%, -50%) scale(1.05) translateY(-5px);
+            z-index: 10;
+        }
+        
+        .calendar-day {
+            transition: all 0.2s ease;
+        }
+        
+        .calendar-day:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .progress-bar {
+            transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            box-shadow: 0 4px 20px rgba(79, 70, 229, 0.3);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 via-white to-cyan-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 p-3 rounded-2xl">
+                        <i class="fas fa-bullseye text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">FrazoPlanner</h1>
+                        <p class="text-gray-600 mt-1">Идеальный планер для достижения целей</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="bg-gradient-to-r from-emerald-400 to-cyan-500 p-3 rounded-2xl text-white">
+                        <i class="fas fa-chart-line text-xl"></i>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-gray-900" id="progress-percent">0%</div>
+                        <div class="text-sm text-gray-600">Прогресс</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mt-6">
+                <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-cyan-500 h-3 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column - Goals -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Tabs -->
+                <div class="bg-white rounded-2xl shadow-lg p-1 flex">
+                    <button id="tab-day" onclick="switchTab('day')" class="tab-active flex-1 py-4 px-2 rounded-xl font-semibold text-lg transition-all duration-300 flex items-center justify-center space-x-2">
+                        <span>☀️</span>
+                        <span>День</span>
+                    </button>
+                    <button id="tab-week" onclick="switchTab('week')" class="flex-1 py-4 px-2 rounded-xl font-semibold text-lg text-gray-600 hover:text-gray-900 transition-all duration-300 flex items-center justify-center space-x-2">
+                        <span>📅</span>
+                        <span>Неделя</span>
+                    </button>
+                    <button id="tab-month" onclick="switchTab('month')" class="flex-1 py-4 px-2 rounded-xl font-semibold text-lg text-gray-600 hover:text-gray-900 transition-all duration-300 flex items-center justify-center space-x-2">
+                        <span>🌙</span>
+                        <span>Месяц</span>
+                    </button>
+                </div>
+
+                <!-- Add Goal Form -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex space-x-3">
+                        <input type="text" id="goal-input" placeholder="Введите новую цель..." class="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all" onkeypress="handleKeyPress(event)">
+                        <select id="goal-type" class="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none bg-gray-50">
+                            <option value="day">День</option>
+                            <option value="week">Неделя</option>
+                            <option value="month">Месяц</option>
+                        </select>
+                        <button onclick="addGoal()" class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300 flex items-center space-x-2 pulse">
+                            <i class="fas fa-plus"></i>
+                            <span>Добавить</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Goals List -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                        <h2 id="goals-title" class="text-xl font-bold text-gray-900">Ежедневные цели</h2>
+                        <button onclick="clearAll()" class="flex items-center space-x-1 text-sm text-gray-500 hover:text-red-500 transition-colors">
+                            <i class="fas fa-undo"></i>
+                            <span>Сбросить всё</span>
+                        </button>
+                    </div>
+                    
+                    <div id="goals-list" class="divide-y divide-gray-100 max-h-96 overflow-y-auto">
+                        <!-- Goals will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Calendar and Stickers -->
+            <div class="space-y-6">
+                <!-- Calendar -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-6 border-b border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-bold text-gray-900">Календарь</h2>
+                            <i class="fas fa-calendar-alt text-indigo-500 text-xl"></i>
+                        </div>
+                        
+                        <div class="flex items-center justify-between mb-4">
+                            <button onclick="changeMonth(-1)" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                                <i class="fas fa-chevron-left text-lg"></i>
+                            </button>
+                            
+                            <h3 id="calendar-month-year" class="text-lg font-semibold text-gray-900">Ноябрь 2025</h3>
+                            
+                            <button onclick="changeMonth(1)" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                                <i class="fas fa-chevron-right text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-7 bg-gray-50">
+                        <div class="p-3 text-center text-sm font-medium text-gray-600 border-r border-gray-200">Пн</div>
+                        <div class="p-3 text-center text-sm font-medium text-gray-600 border-r border-gray-200">Вт</div>
+                        <div class="p-3 text-center text-sm font-medium text-gray-600 border-r border-gray-200">Ср</div>
+                        <div class="p-3 text-center text-sm font-medium text-gray-600 border-r border-gray-200">Чт</div>
+                        <div class="p-3 text-center text-sm font-medium text-gray-600 border-r border-gray-200">Пт</div>
+                        <div class="p-3 text-center text-sm font-medium text-gray-600 border-r border-gray-200">Сб</div>
+                        <div class="p-3 text-center text-sm font-medium text-gray-600">Вс</div>
+                    </div>
+                    
+                    <div id="calendar-days" class="grid grid-cols-7">
+                        <!-- Calendar days will be inserted here -->
+                    </div>
+                    
+                    <div class="p-4 text-sm text-gray-500 text-center border-t border-gray-100">
+                        Календарь на 100+ лет
+                    </div>
+                </div>
+
+                <!-- Stickers -->
+                <div class="bg-white rounded-2xl shadow-lg">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                        <h2 class="text-xl font-bold text-gray-900">Стикеры</h2>
+                        <button onclick="showStickerModal()" class="bg-gradient-to-r from-amber-400 to-orange-500 text-white p-2 rounded-xl hover:shadow-md transition-all">
+                            <i class="fas fa-sticky-note"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="stickers-container" class="p-6 min-h-64 relative bg-gradient-to-br from-yellow-50 to-amber-50 rounded-b-2xl">
+                        <!-- Stickers will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sticker Modal -->
+    <div id="sticker-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden" onclick="hideStickerModal(event)">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-900">Новый стикер</h3>
+                <button onclick="hideStickerModal()" class="p-2 hover:bg-gray-100 rounded-full">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Текст стикера</label>
+                    <input type="text" id="sticker-text" placeholder="Напишите мотивацию или напоминание..." class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Цвет</label>
+                    <div class="flex space-x-3">
+                        <button onclick="setStickerColor('#FF6B6B')" class="w-8 h-8 rounded-full border-2 border-transparent bg-red-400 hover:border-gray-800"></button>
+                        <button onclick="setStickerColor('#4ECDC4')" class="w-8 h-8 rounded-full border-2 border-transparent bg-cyan-400 hover:border-gray-800"></button>
+                        <button onclick="setStickerColor('#FFD166')" class="w-8 h-8 rounded-full border-2 border-transparent bg-yellow-400 hover:border-gray-800"></button>
+                        <button onclick="setStickerColor('#118AB2')" class="w-8 h-8 rounded-full border-2 border-transparent bg-blue-500 hover:border-gray-800"></button>
+                        <button onclick="setStickerColor('#06D6A0')" class="w-8 h-8 rounded-full border-2 border-transparent bg-emerald-400 hover:border-gray-800"></button>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-3 pt-4">
+                    <button onclick="hideStickerModal()" class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 transition-colors">
+                        Отмена
+                    </button>
+                    <button onclick="addSticker()" id="add-sticker-btn" class="flex-1 px-4 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl font-medium hover:shadow-lg transition-all">
+                        Добавить стикер
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let goals = {
+            day: [
+                { id: 1, text: 'Пройти 3 уровня FrazoLab', completed: true },
+                { id: 2, text: 'Разобрать Past Perfect', completed: false },
+                { id: 3, text: 'Записать короткое видео для TikTok', completed: false }
+            ],
+            week: [
+                { id: 4, text: 'Подготовить 2 новых мини-игры', completed: false },
+                { id: 5, text: 'Найти 5 блогеров для коллаборации', completed: true }
+            ],
+            month: [
+                { id: 6, text: 'Достичь 500 активных пользователей', completed: false },
+                { id: 7, text: 'Запустить челлендж "7 грамматических боссов"', completed: false }
+            ]
+        };
+        
+        let stickers = [
+            { id: 1, text: 'Ты молодец! 💪', color: '#4ECDC4', top: '15%', left: '5%' },
+            { id: 2, text: 'Не забудь про ОГЭ!', color: '#FFD166', top: '40%', left: '75%' }
+        ];
+        
+        let currentTab = 'day';
+        let currentDate = new Date();
+        let stickerColor = '#FF6B6B';
+
+        // DOM Elements
+        const goalsList = document.getElementById('goals-list');
+        const goalsTitle = document.getElementById('goals-title');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const calendarMonthYear = document.getElementById('calendar-month-year');
+        const calendarDays = document.getElementById('calendar-days');
+        const stickerModal = document.getElementById('sticker-modal');
+        const stickerText = document.getElementById('sticker-text');
+        const addStickerBtn = document.getElementById('add-sticker-btn');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderGoals();
+            renderCalendar();
+            renderStickers();
+            updateProgress();
+        });
+
+        // Tab switching
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab styling
+            document.querySelectorAll('.tab-active').forEach(el => el.classList.remove('tab-active'));
+            document.getElementById(`tab-${tab}`).classList.add('tab-active');
+            
+            // Update title
+            const titles = {
+                day: 'Ежедневные цели',
+                week: 'Цели на неделю',
+                month: 'Цели на месяц'
+            };
+            goalsTitle.textContent = titles[tab];
+            
+            renderGoals();
+        }
+
+        // Add goal
+        function addGoal() {
+            const input = document.getElementById('goal-input');
+            const typeSelect = document.getElementById('goal-type');
+            
+            if (input.value.trim() === '') return;
+            
+            const goal = {
+                id: Date.now(),
+                text: input.value.trim(),
+                completed: false
+            };
+            
+            goals[typeSelect.value].push(goal);
+            
+            input.value = '';
+            renderGoals();
+            updateProgress();
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                addGoal();
+            }
+        }
+
+        // Toggle goal completion
+        function toggleGoal(id, type) {
+            const goalIndex = goals[type].findIndex(g => g.id === id);
+            if (goalIndex !== -1) {
+                goals[type][goalIndex].completed = !goals[type][goalIndex].completed;
+                renderGoals();
+                updateProgress();
+            }
+        }
+
+        // Delete goal
+        function deleteGoal(id, type) {
+            goals[type] = goals[type].filter(g => g.id !== id);
+            renderGoals();
+            updateProgress();
+        }
+
+        // Clear all goals
+        function clearAll() {
+            goals[currentTab] = [];
+            renderGoals();
+            updateProgress();
+        }
+
+        // Render goals
+        function renderGoals() {
+            let html = '';
+            
+            if (goals[currentTab].length === 0) {
+                html = `
+                    <div class="p-12 text-center">
+                        <div class="mx-auto bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-bullseye text-gray-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Пока нет целей</h3>
+                        <p class="text-gray-500">Добавьте свою первую цель, чтобы начать планировать!</p>
+                    </div>
+                `;
+            } else {
+                goals[currentTab].forEach((goal, index) => {
+                    html += `
+                        <div class="goal-item p-5 hover:bg-gray-50 transition-colors" style="animation-delay: ${index * 0.1}s">
+                            <div class="flex items-center space-x-4">
+                                <button onclick="toggleGoal(${goal.id}, '${currentTab}')" class="flex-shrink-0">
+                                    ${goal.completed ? 
+                                        '<i class="fas fa-check-circle text-emerald-500 text-xl"></i>' : 
+                                        '<i class="far fa-circle text-gray-300 text-xl hover:text-indigo-500 transition-colors"></i>'
+                                    }
+                                </button>
+                                
+                                <span class="flex-1 text-lg ${goal.completed ? 'line-through text-gray-500' : 'text-gray-800'}">
+                                    ${goal.text}
+                                </span>
+                                
+                                <button onclick="deleteGoal(${goal.id}, '${currentTab}')" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            goalsList.innerHTML = html;
+        }
+
+        // Update progress
+        function updateProgress() {
+            const total = goals.day.length + goals.week.length + goals.month.length;
+            const completed = [
+                ...goals.day,
+                ...goals.week,
+                ...goals.month
+            ].filter(goal => goal.completed).length;
+            
+            const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            progressPercent.textContent = `${progress}%`;
+            
+            // Update progress bar with smooth animation
+            setTimeout(() => {
+                progressBar.style.width = `${progress}%`;
+                
+                // Update color based on progress
+                if (progress < 30) {
+                    progressBar.className = 'bg-gradient-to-r from-red-400 to-red-600 h-3 rounded-full';
+                } else if (progress < 70) {
+                    progressBar.className = 'bg-gradient-to-r from-amber-400 to-amber-600 h-3 rounded-full';
+                } else {
+                    progressBar.className = 'bg-gradient-to-r from-emerald-400 to-emerald-600 h-3 rounded-full';
+                }
+            }, 10);
+        }
+
+        // Calendar functions
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // Update month/year display
+            const monthNames = [
+                'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+            ];
+            calendarMonthYear.textContent = `${monthNames[month]} ${year}`;
+            
+            // Generate days
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startDayOfWeek = firstDay.getDay() || 7; // Sunday = 7
+            
+            let html = '';
+            
+            // Empty days before month start
+            for (let i = startDayOfWeek - 1; i > 0; i--) {
+                const date = new Date(year, month, -i + 1);
+                html += `<div class="p-3 text-center border-r border-b border-gray-100 last:border-r-0 bg-gray-50 text-gray-400">${date.getDate()}</div>`;
+            }
+            
+            // Days of current month
+            const today = new Date();
+            for (let i = 1; i <= daysInMonth; i++) {
+                const date = new Date(year, month, i);
+                const isToday = date.toDateString() === today.toDateString();
+                const isCurrentMonth = true;
+                
+                const dayClass = isToday 
+                    ? 'bg-indigo-50 text-indigo-700 font-semibold' 
+                    : 'hover:bg-gray-50 cursor-pointer';
+                
+                html += `
+                    <div class="p-3 text-center border-r border-b border-gray-100 last:border-r-0 calendar-day ${dayClass}"
+                         onclick="selectDate(${year}, ${month}, ${i})">
+                        ${i}
+                    </div>
+                `;
+            }
+            
+            // Empty days after month end
+            const totalDays = startDayOfWeek - 1 + daysInMonth;
+            const remaining = 42 - totalDays;
+            for (let i = 1; i <= remaining; i++) {
+                const date = new Date(year, month + 1, i);
+                html += `<div class="p-3 text-center border-r border-b border-gray-100 last:border-r-0 bg-gray-50 text-gray-400">${date.getDate()}</div>`;
+            }
+            
+            calendarDays.innerHTML = html;
+        }
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function selectDate(year, month, day) {
+            currentDate = new Date(year, month, day);
+            renderCalendar();
+        }
+
+        // Stickers
+        function renderStickers() {
+            const container = document.getElementById('stickers-container');
+            
+            if (stickers.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-sticky-note text-gray-300 text-3xl mb-3"></i>
+                        <p class="text-gray-500">Добавьте свой первый стикер!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            stickers.forEach(sticker => {
+                html += `
+                    <div class="sticker" style="top: ${sticker.top}; left: ${sticker.left};">
+                        <div class="bg-white rounded-2xl shadow-xl p-4 max-w-48 relative" style="background-color: ${sticker.color}">
+                            <button onclick="deleteSticker(${sticker.id})" class="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100 transition-colors">
+                                <i class="fas fa-times text-gray-600 text-xs"></i>
+                            </button>
+                            <p class="text-gray-900 font-medium text-sm">${sticker.text}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function showStickerModal() {
+            stickerModal.classList.remove('hidden');
+            stickerText.focus();
+        }
+
+        function hideStickerModal(event) {
+            if (event.target === stickerModal || event.target.classList.contains('fa-times')) {
+                stickerModal.classList.add('hidden');
+                stickerText.value = '';
+            }
+        }
+
+        function setStickerColor(color) {
+            stickerColor = color;
+            // Update button borders
+            const buttons = document.querySelectorAll('[onclick*="setStickerColor"]');
+            buttons.forEach(btn => {
+                if (btn.style.backgroundColor.toLowerCase() === color.toLowerCase()) {
+                    btn.classList.add('border-gray-800');
+                } else {
+                    btn.classList.remove('border-gray-800');
+                }
+            });
+        }
+
+        function addSticker() {
+            if (stickerText.value.trim() === '') return;
+            
+            const newSticker = {
+                id: Date.now(),
+                text: stickerText.value.trim(),
+                color: stickerColor,
+                top: `${Math.random() * 70 + 10}%`,
+                left: `${Math.random() * 70 + 10}%`
+            };
+            
+            stickers.push(newSticker);
+            renderStickers();
+            stickerModal.classList.add('hidden');
+            stickerText.value = '';
+        }
+
+        function deleteSticker(id) {
+            stickers = stickers.filter(sticker => sticker.id !== id);
+            renderStickers();
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                stickerModal.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
+
